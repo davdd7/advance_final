@@ -21,6 +21,7 @@ class Tweet(db.Model):
     likes = db.relationship("Like", back_populates="tweet")
 
     def to_json(self):
+      print(self.user.name)
       return {
         "id": self.id,
         "content": self.content,
@@ -75,7 +76,7 @@ class User(db.Model):
 
     @property
     def all_tweets(self):
-      all_tweets = self.tweets
+      all_tweets = list(self.tweets)
       for follow in self.followings_association:
         for tweet in follow.following_user.tweets:
           all_tweets.append(tweet)
