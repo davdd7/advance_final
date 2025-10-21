@@ -10,9 +10,9 @@ users_bp = Blueprint('users', __name__)
 @users_bp.route('/api/users/me', methods=['GET'])
 def get_main_page():
 
-    user_id = check_api()
+    user = check_api()
 
-    if not user_id:
+    if not user:
         return jsonify(
             {
                 "result": False,
@@ -21,7 +21,7 @@ def get_main_page():
             }
         )
 
-    stmt = select(User).filter_by(id=user_id)
+    stmt = select(User).filter_by(id=user.id)
     user = db.session.execute(stmt).scalar_one_or_none()
 
     return jsonify({
