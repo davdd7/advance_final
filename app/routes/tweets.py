@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.services.api_jobs import check_api
+from app.db_models.models import db, Tweet
 
 
 tweets_bp = Blueprint('tweets', __name__)
@@ -44,13 +45,30 @@ def get_tweets():
 
 @tweets_bp.route('/api/tweets', methods=['POST'])
 def create_tweet():
+    user = check_api()
+
+    if not user:
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к серверу недоступен",
+                "error_message": "Пользователь не верифицирован"
+            }
+        )
+
     response_data = request.get_json()
 
-    test_list.append(response_data.get('tweet_data'))
+    content = response_data.get('tweet_data')
+
+    new_tweet = Tweet(content=content, user_id=user.id)
+
+    db.session.add(new_tweet)
+    db.session.commit()
+
 
     return jsonify({
         "result": True,
-        "tweet_id": len(test_list)
+        "tweet_id": new_tweet.id
     })
 
 
