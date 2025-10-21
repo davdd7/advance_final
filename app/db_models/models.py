@@ -47,11 +47,32 @@ class User(db.Model):
       back_populates="follower_user"
     )
 
+    @property
+    def followers(self):
+      return [follow.follower_user for follow in self.followers_association]
+
+    @property
+    def followings(self):
+      return [follow.following_user for follow in self.followings_association]
+
     def to_json(self):
       return {
         "id": self.id,
         "name": self.name,
-        "followers": self.
+        "followers": [
+          {
+            "id": follower.id,
+            "name": follower.name
+          }
+          for follower in self.followers
+        ],
+        "following": [
+          {
+            "id":following.id,
+            "name":following.name
+          }
+          for following in self.followings
+        ]
       }
 
 
@@ -103,7 +124,15 @@ class Follow(db.Model):
 
     follower_user = db.relationship(
       "User",
-      
+      foreign_keys=[follower_id],
+      back_populates="followers_association"
+
+    )
+
+    following_user = db.relationship(
+      "User",
+      foreign_keys=[following_id],
+      back_populates="followings_association"
     )
 
     __table_args__ = (
