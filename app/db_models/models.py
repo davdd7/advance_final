@@ -15,6 +15,8 @@ class Tweet(db.Model):
 
     user = db.relationship("User", back_populates="tweets")
 
+    likes = db.relationship("Like", back_populates="tweet")
+
 
 class User(db.Model):
     __tablename__ = "users"
@@ -23,6 +25,14 @@ class User(db.Model):
     api = db.Column(db.String(255), nullable=False)
 
     tweets = db.relationship("Tweet", back_populates="user")
+
+    likes = db.relationship("Like", back_populates="user")
+
+    followers_association = db.relationship(
+        "Follow",
+        foreign_keys="Follow.following_id",
+        back_populates=""
+    )
 
 
 class Like(db.model):
@@ -40,3 +50,38 @@ class Like(db.model):
             name="unique_user_like"
         ),
     )
+
+    user = db.relationship("User", back_populates="likes")
+    tweet = db.relationship("Tweet", back_populates="likes")
+
+
+class Follow(db.Model):
+    __tablename__ = "follows"
+    id = db.Column(db.Integer, primary_key=True)
+    follower_id = db.Column(
+        db.Integer,
+        ForeignKey(
+            "user.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False,
+        Index=True
+    )
+    following_id = db.Column(
+        db.Integer,
+        ForeignKey(
+            "user.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False,
+        Index=True
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+        "follower_id",
+        "following_id",
+        name="unique_follows"
+        ),
+    )
+

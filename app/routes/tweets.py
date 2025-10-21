@@ -18,9 +18,9 @@ test_list = [
 @tweets_bp.route('/api/tweets', methods=['GET'])
 def get_tweets():
 
-    user_id = check_api()
+    user = check_api()
 
-    if not user_id:
+    if not user:
         return jsonify(
             {
                 "result": False,
@@ -34,6 +34,7 @@ def get_tweets():
 
     # При возврате твитов, нужно учитывать подписки на пользователей.
     # Если подписан на него - получаешь твиты. Иначе - нет
+
 
     return jsonify(
         {"result": True,
