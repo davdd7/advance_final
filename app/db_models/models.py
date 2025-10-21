@@ -14,11 +14,29 @@ class Tweet(db.Model):
     created_at = db.Column(db.DateTime, default=db.func.now())
     user_id = db.Column(db.Integer,
                         ForeignKey(column="users.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+                        nullable=False)
 
     user = db.relationship("User", back_populates="tweets")
 
     likes = db.relationship("Like", back_populates="tweet")
+
+    def to_json(self):
+      return {
+        "id": self.id,
+        "content": self.content,
+        "attachements": [],
+        "author": {
+          "id": self.user.id,
+          "name": self.user.name
+        },
+        "likes": [
+          {
+            "user_id": like.user.id,
+            "name": like.user.name
+          }
+          for like in self.likes
+        ]
+      }
 
 
 
@@ -54,6 +72,15 @@ class User(db.Model):
     @property
     def followings(self):
       return [follow.following_user for follow in self.followings_association]
+
+    @property
+    def all_tweets(self):
+      all_tweets = self.tweets
+      for follow in self.followings_association:
+        for tweet in follow.following_user.tweets:
+          all_tweets.append(tweet)
+      
+      return all_tweets
 
     def to_json(self):
       return {

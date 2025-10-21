@@ -38,7 +38,7 @@ def get_tweets():
 
     return jsonify(
         {"result": True,
-         "tweets": test_list
+         "tweets": [tweet.to_json() for tweet in user.all_tweets]
          })
 
 
