@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Text, ForeignKey, UniqueConstraint
 
@@ -9,6 +11,7 @@ class Tweet(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=db.func.now())
     user_id = db.Column(db.Integer,
                         ForeignKey(column="users.id", ondelete="CASCADE"),
                         nullable=False, index=True)
@@ -16,6 +19,8 @@ class Tweet(db.Model):
     user = db.relationship("User", back_populates="tweets")
 
     likes = db.relationship("Like", back_populates="tweet")
+
+
 
 
 class User(db.Model):
@@ -28,20 +33,35 @@ class User(db.Model):
 
     likes = db.relationship("Like", back_populates="user")
 
+    # Кто на меня подписан
     followers_association = db.relationship(
         "Follow",
         foreign_keys="Follow.following_id",
-        back_populates=""
+        back_populates="following_user"
     )
 
+    # На кого я подписан
+    followings_association = db.relationship(
+      "Follow",
+      foreign_keys="Follow.follower_id",
+      back_populates="follower_user"
+    )
 
-class Like(db.model):
+    def to_json(self):
+      return {
+        "id": self.id,
+        "name": self.name,
+        "followers": self.
+      }
+
+
+class Like(db.Model):
     __tablename__ = "likes"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, ForeignKey("users.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+                        nullable=False)
     tweet_id = db.Column(db.Integer, ForeignKey("tweets.id", ondelete="CASCADE"),
-                         nullable=False, index=True)
+                         nullable=False)
 
     __table_args__ = (
         UniqueConstraint(
@@ -49,6 +69,8 @@ class Like(db.model):
             "tweet_id",
             name="unique_user_like"
         ),
+        db.Index("idx_user_id", "user_id"),
+        db.Index("idx_tweet_id", "tweet_id")
     )
 
     user = db.relationship("User", back_populates="likes")
@@ -58,23 +80,30 @@ class Like(db.model):
 class Follow(db.Model):
     __tablename__ = "follows"
     id = db.Column(db.Integer, primary_key=True)
+
+    # кто подписан
     follower_id = db.Column(
         db.Integer,
         ForeignKey(
-            "user.id",
+            "users.id",
             ondelete="CASCADE"
         ),
-        nullable=False,
-        Index=True
+        nullable=False
     )
+
+    # на кого подписан
     following_id = db.Column(
         db.Integer,
         ForeignKey(
-            "user.id",
+            "users.id",
             ondelete="CASCADE"
         ),
-        nullable=False,
-        Index=True
+        nullable=False
+    )
+
+    follower_user = db.relationship(
+      "User",
+      
     )
 
     __table_args__ = (
@@ -83,5 +112,7 @@ class Follow(db.Model):
         "following_id",
         name="unique_follows"
         ),
+        db.Index("idx_follower_id", "follower_id"),
+        db.Index("idx_following_id", "following_id")
     )
 
