@@ -6,16 +6,6 @@ from app.db_models.models import db, Tweet
 
 tweets_bp = Blueprint('tweets', __name__)
 
-test_list = [
-                 {"id": i + 1,
-                  "content": f"hello from {i}",
-                  "attachments": [],
-                  "author": {"id": 1,"name": "Ваня1" },
-                  "likes": [{"user_id": 2, "name": "Петя2" }]}
-                 for i in range(10)
-             ]
-
-
 @tweets_bp.route('/api/tweets', methods=['GET'])
 def get_tweets():
 
@@ -74,10 +64,34 @@ def create_tweet():
 
 @tweets_bp.route("/api/tweets/<tweet_id>", methods=["DELETE"])
 def delete_tweet(tweet_id):
-    print(f"айди в удалении: {tweet_id}")
-    print(test_list)
-    # Здесь необходимо провести проверку, что твит принадлежит конкретно тому пользователю, который удаляет
-    test_list.pop(int(tweet_id) - 1)
+    user = check_api()
+    if not user:
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к серверу недоступен",
+                "error_message": "Пользователь не верифицирован"
+            }
+        )
+
+    stmt = db.select(Tweet).filter_by(id=tweet_id, user_id=user.id)
+    
+    tweet = db.session.execute(stmt).scalar_one_or_none()
+
+    # Какая-то фигня у меня с визуальной частью Выдает ок удален...
+
+    if not tweet:
+        
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к твиту не доступен",
+                "error_message": "Не совпадает айди пользователя и твита"
+            }
+        )
+
+    db.session.delete(tweet)
+    db.session.commit()
 
     return jsonify(
         {
