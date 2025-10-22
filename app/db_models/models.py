@@ -14,11 +14,30 @@ class Tweet(db.Model):
     created_at = db.Column(db.DateTime, default=db.func.now())
     user_id = db.Column(db.Integer,
                         ForeignKey(column="users.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
+                        nullable=False)
 
     user = db.relationship("User", back_populates="tweets")
 
     likes = db.relationship("Like", back_populates="tweet")
+
+    def to_json(self):
+      print(self.user.name)
+      return {
+        "id": self.id,
+        "content": self.content,
+        "attachements": [],
+        "author": {
+          "id": self.user.id,
+          "name": self.user.name
+        },
+        "likes": [
+          {
+            "user_id": like.user.id,
+            "name": like.user.name
+          }
+          for like in self.likes
+        ]
+      }
 
 
 
@@ -47,11 +66,41 @@ class User(db.Model):
       back_populates="follower_user"
     )
 
+    @property
+    def followers(self):
+      return [follow.follower_user for follow in self.followers_association]
+
+    @property
+    def followings(self):
+      return [follow.following_user for follow in self.followings_association]
+
+    @property
+    def all_tweets(self):
+      all_tweets = list(self.tweets)
+      for follow in self.followings_association:
+        for tweet in follow.following_user.tweets:
+          all_tweets.append(tweet)
+      
+      return all_tweets
+
     def to_json(self):
       return {
         "id": self.id,
         "name": self.name,
-        "followers": self.
+        "followers": [
+          {
+            "id": follower.id,
+            "name": follower.name
+          }
+          for follower in self.followers
+        ],
+        "following": [
+          {
+            "id":following.id,
+            "name":following.name
+          }
+          for following in self.followings
+        ]
       }
 
 
@@ -103,7 +152,15 @@ class Follow(db.Model):
 
     follower_user = db.relationship(
       "User",
-      
+      foreign_keys=[follower_id],
+      back_populates="followers_association"
+
+    )
+
+    following_user = db.relationship(
+      "User",
+      foreign_keys=[following_id],
+      back_populates="followings_association"
     )
 
     __table_args__ = (

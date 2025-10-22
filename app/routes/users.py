@@ -26,18 +26,5 @@ def get_main_page():
 
     return jsonify({
         "result": True,
-        "user": {
-            "id": user.id,
-            "name": user.name,
-            "followers": [
-                {
-                    "id": 2,
-                    "name": "str"
-                }
-            ],
-            "following": [
-                {
-                }
-            ]
-        }
+        "user": user.to_json()
     })
