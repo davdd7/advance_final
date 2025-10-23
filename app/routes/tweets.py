@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.services.api_jobs import check_api
-from app.db_models.models import db, Tweet
+from app.db_models.models import db, Tweet, Like
 
 
 tweets_bp = Blueprint('tweets', __name__)
@@ -103,9 +103,36 @@ def delete_tweet(tweet_id):
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
 def set_like(tweet_id):
 
-    for tweet in test_list:
-        if tweet.get("id") == int(tweet_id):
-            tweet["likes"].append({"user_id": 1, "name": "Paul"})
+    user = check_api()
+    if not user:
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к серверу недоступен",
+                "error_message": "Пользователь не верифицирован"
+            }
+        )
+
+    # Функция дублируется. Добавить поперти в класс
+
+    stmt = db.select(Tweet).filter_by(id=tweet_id)
+    
+    tweet = db.session.execute(stmt).scalar_one_or_none()
+
+    if not tweet:
+        
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к твиту не доступен",
+                "error_message": "Не совпадает айди пользователя и твита"
+            }
+        )
+      
+    new_like = Like(user_id=user.id, tweet_id=tweet.id)
+
+    db.session.add(new_like)
+    db.session.commit()
 
     return jsonify(
         {
@@ -116,13 +143,49 @@ def set_like(tweet_id):
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
 def delete_like(tweet_id):
-    for tweet in test_list:
-        if tweet.get("id") == int(tweet_id):
-            c = 0
-            for like in tweet["likes"]:
-                if like["user_id"] == 1:
-                    tweet["likes"].pop(c)
-                    c += 1
+
+    user = check_api()
+    if not user:
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к серверу недоступен",
+                "error_message": "Пользователь не верифицирован"
+            }
+        )
+
+    # Функция дублируется. Добавить поперти в класс
+
+    stmt = db.select(Tweet).filter_by(id=tweet_id)
+    
+    tweet = db.session.execute(stmt).scalar_one_or_none()
+
+    if not tweet:
+        
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к твиту не доступен",
+                "error_message": "Не совпадает айди пользователя и твита"
+            }
+        )
+
+    like = db.session.execute(
+      db.select(Like).filter_by(user_id=user.id, tweet_id=tweet.id)
+    ).scalar_one_or_none()
+
+    if not like:
+        
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "Доступ к лайку не доступен",
+                "error_message": "Не совпадает айди пользователя и твита"
+            }
+        )
+
+    db.session.delete(like)
+    db.session.commit()
 
     return jsonify(
         {

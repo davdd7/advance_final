@@ -18,7 +18,7 @@ class Tweet(db.Model):
 
     user = db.relationship("User", back_populates="tweets")
 
-    likes = db.relationship("Like", back_populates="tweet")
+    likes = db.relationship("Like", back_populates="tweet", cascade="all, delete-orphan")
 
     def to_json(self):
       print(self.user.name)
@@ -50,7 +50,7 @@ class User(db.Model):
 
     tweets = db.relationship("Tweet", back_populates="user")
 
-    likes = db.relationship("Like", back_populates="user")
+    likes = db.relationship("Like", back_populates="user", cascade="all, delete-orphan")
 
     # Кто на меня подписан
     followers_association = db.relationship(
