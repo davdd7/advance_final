@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Text, ForeignKey, UniqueConstraint
+from sqlalchemy import Text, ForeignKey, UniqueConstraint, desc
 
 db = SQLAlchemy()
 
@@ -76,10 +76,13 @@ class User(db.Model):
 
     @property
     def all_tweets(self):
-      all_tweets = list(self.tweets)
-      for follow in self.followings_association:
-        for tweet in follow.following_user.tweets:
-          all_tweets.append(tweet)
+      user_ids = [self.id] + [follow.following_id for follow in self.followings_association]
+      
+      stmt = db.select(Tweet).filter(
+        Tweet.user_id.in_(user_ids)
+      ).order_by(desc(Tweet.created_at))
+      
+      all_tweets = db.session.scalars(stmt).all()
       
       return all_tweets
 
