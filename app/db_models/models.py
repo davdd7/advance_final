@@ -20,12 +20,16 @@ class Tweet(db.Model):
 
     likes = db.relationship("Like", back_populates="tweet", cascade="all, delete-orphan")
 
+    medias = db.relationship("Media", back_populates="tweet")
+
     def to_json(self):
       print(self.user.name)
       return {
         "id": self.id,
         "content": self.content,
-        "attachements": [],
+        "attachements": [
+          media.link for media in self.medias
+        ],
         "author": {
           "id": self.user.id,
           "name": self.user.name
@@ -175,4 +179,16 @@ class Follow(db.Model):
         db.Index("idx_follower_id", "follower_id"),
         db.Index("idx_following_id", "following_id")
     )
+
+
+class Media(db.Model):
+    __tablename__ = "medias"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    link = db.Column(Text, nullable=False)
+
+    tweet_id = db.Column(db.Integer, ForeignKey("tweets.id", ondelete="CASCADE"), nullable=False)
+
+    tweet = db.relationship("Tweet", back_populates="medias")
 
