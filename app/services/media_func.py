@@ -1,5 +1,3 @@
-#Использовать os.environ
-
 import os
 from supabase import create_client, Client
 from datetime import datetime
@@ -16,10 +14,18 @@ def get_supabase_client():
 def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
     supabase = get_supabase_client()
     
-    # file_extension = file.filename.split('.')[-1]
-    file_extension = "pngtree-landscape-jpg-wallpapers-free-download-image_2573540.jpg"
-    filename = f"{datetime.now().strftime('%Y%m%d-%H%M%S')} - {uuid.uuid4().hex}.{file_extension}"
+    print("Вошёл в функцию файла и создал клиент")
 
+    file_extension = file.filename.split('.')[-1]
+
+    print("определил имя файла: {}".format(file_extension))
+
+    filename = "{}-{}.{}".format(
+      datetime.now().strftime('%Y%m%d-%H%M%S'),
+      uuid.uuid4().hex,
+      file_extension
+    )
+    
     file_content = file.read()
 
     res = supabase.storage.from_(bucket_name).upload(
@@ -31,11 +37,6 @@ def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
     )
 
     pub_url = supabase.storage.from_(bucket_name).get_public_url(filename)
-
+    print("публичный юрл: {}".format(pub_url))
     return pub_url
 
-
-with open("app/services/pngtree-landscape-jpg-wallpapers-free-download-image_2573540.jpg", "rb") as fi:
-    file_cont = BytesIO(fi.read())
-
-print(upload_file_to_supabase(file=file_cont))

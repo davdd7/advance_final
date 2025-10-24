@@ -5,6 +5,7 @@ from flask import Flask
 from app.routes.homepage import hp_bp
 from app.routes.tweets import tweets_bp
 from app.routes.users import users_bp
+from app.routes.medias import medias_bp
 from app.db_models.models import db
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
@@ -30,6 +31,7 @@ def create_app(test_config=None):
     app.register_blueprint(hp_bp)
     app.register_blueprint(tweets_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(medias_bp)
 
     db.init_app(app)
 
