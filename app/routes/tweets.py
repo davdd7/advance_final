@@ -1,7 +1,8 @@
 from flask import Blueprint, jsonify, request
+from sqlalchemy import update
 
 from app.services.api_jobs import check_api
-from app.db_models.models import db, Tweet, Like
+from app.db_models.models import db, Tweet, Like, Media
 
 
 tweets_bp = Blueprint('tweets', __name__)
@@ -26,6 +27,7 @@ def get_tweets():
     # При возврате твитов, нужно учитывать подписки на пользователей.
     # Если подписан на него - получаешь твиты. Иначе - нет
 
+    print("Список json твитов:\n{}".format([tweet.to_json() for tweet in user.all_tweets]))
 
     return jsonify(
         {"result": True,
@@ -49,11 +51,21 @@ def create_tweet():
     response_data = request.get_json()
 
     content = response_data.get('tweet_data')
+    medias_id = response_data.get('tweet_media_ids')
 
     new_tweet = Tweet(content=content, user_id=user.id)
 
     db.session.add(new_tweet)
     db.session.commit()
+
+    if medias_id:
+      stmt = (
+        update(Media)
+        .where(Media.id.in_(medias_id), Media.tweet_id == None)
+        .values(tweet_id=new_tweet.id)
+      )
+      db.session.execute(stmt)
+      db.session.commit()
 
 
     return jsonify({
