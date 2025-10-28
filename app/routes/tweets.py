@@ -8,26 +8,8 @@ from app.db_models.models import db, Tweet, Like, Media
 tweets_bp = Blueprint('tweets', __name__)
 
 @tweets_bp.route('/api/tweets', methods=['GET'])
-def get_tweets():
-
-    user = check_api()
-
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
-
-    # Нужно получить мои твиты
-    # Нужно получить твиты подписанных
-
-    # При возврате твитов, нужно учитывать подписки на пользователей.
-    # Если подписан на него - получаешь твиты. Иначе - нет
-
-    print("Список json твитов:\n{}".format([tweet.to_json() for tweet in user.all_tweets]))
+@check_api
+def get_tweets(user):
 
     return jsonify(
         {"result": True,
@@ -36,18 +18,9 @@ def get_tweets():
 
 
 @tweets_bp.route('/api/tweets', methods=['POST'])
-def create_tweet():
-    user = check_api()
-
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
-
+@check_api
+def create_tweet(user):
+    
     response_data = request.get_json()
 
     content = response_data.get('tweet_data')
@@ -75,17 +48,9 @@ def create_tweet():
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>", methods=["DELETE"])
-def delete_tweet(tweet_id):
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
-
+@check_api
+def delete_tweet(user, tweet_id):
+    
     stmt = db.select(Tweet).filter_by(id=tweet_id, user_id=user.id)
     
     tweet = db.session.execute(stmt).scalar_one_or_none()
@@ -113,19 +78,8 @@ def delete_tweet(tweet_id):
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
-def set_like(tweet_id):
-
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
-
-    # Функция дублируется. Добавить поперти в класс
+@check_api
+def set_like(user, tweet_id):
 
     stmt = db.select(Tweet).filter_by(id=tweet_id)
     
@@ -154,17 +108,8 @@ def set_like(tweet_id):
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
-def delete_like(tweet_id):
-
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def delete_like(user, tweet_id):
 
     # Функция дублируется. Добавить поперти в класс
 
