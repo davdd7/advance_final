@@ -10,6 +10,27 @@ medias_bp = Blueprint("medias", __name__)
 @medias_bp.route('/api/medias', methods=["POST"])
 @check_api
 def loading_images(user):
+    """
+    Загрузка медиа
+    ---
+    tags:
+      - Media
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: image
+        in: formData
+        type: file
+        required: false
+        description: Картинка для поста
+    consumes:
+      - multipart/form-data
+    responses:
+      201:
+        description: Картинка отправлена на УД
+    """
 
     some_file = request.files['file']
 
@@ -27,4 +48,4 @@ def loading_images(user):
             "result": True,
             "media_id": new_media.id
         }
-    )
+    ), 201
