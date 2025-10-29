@@ -10,7 +10,64 @@ tweets_bp = Blueprint('tweets', __name__)
 @tweets_bp.route('/api/tweets', methods=['GET'])
 @check_api
 def get_tweets(user):
+    """
+    Получение списка твитов
+    ---
+    tags:
+      - Tweet
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+    responses:
+      200:
+        description: Твиты отправлены
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            tweet:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  content:
+                    type: string
+                    example: "Hello from tweet!"
+                  attachements:
+                    type: array
+                    items:
+                      type: string
+                      example: "link1"
+                  author:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: "Vanya Ivanov"
+                  likes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        user_id:
+                          type: integer
+                          example: 2
+                        name:
+                          type: string
+                          example: "Petya Petrov"
+                        
 
+    """
     return jsonify(
         {"result": True,
          "tweets": [tweet.to_json() for tweet in user.all_tweets]
@@ -20,6 +77,46 @@ def get_tweets(user):
 @tweets_bp.route('/api/tweets', methods=['POST'])
 @check_api
 def create_tweet(user):
+    """
+    Отправка твита
+    ---
+    tags:
+      - Tweet
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          required:
+            - tweet_data
+          properties:
+            tweet_data:
+              type: string
+              example: "Hello from tweet!"
+            tweet_media_ids:
+              type: array
+              items:
+                type: integer
+                example: 3
+    responses:
+      201:
+        description: Твит создан
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            tweet_id:
+              type: integer
+              example: 2
+
+    """
     
     response_data = request.get_json()
 
@@ -44,12 +141,37 @@ def create_tweet(user):
     return jsonify({
         "result": True,
         "tweet_id": new_tweet.id
-    })
+    }), 201
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>", methods=["DELETE"])
 @check_api
 def delete_tweet(user, tweet_id):
+    """
+    Удаление твита
+    ---
+    tags:
+      - Tweet
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: tweet_id
+        in: path
+        required: true
+        type: string
+    responses:
+      204:
+        description: Твит удалён
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+
+    """
     
     stmt = db.select(Tweet).filter_by(id=tweet_id, user_id=user.id)
     
@@ -80,6 +202,31 @@ def delete_tweet(user, tweet_id):
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
 @check_api
 def set_like(user, tweet_id):
+    """
+    Поставить лайк на пост
+    ---
+    tags:
+      - Like
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: tweet_id
+        in: path
+        required: true
+        type: string
+    responses:
+      201:
+        description: Лайк добавлен
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+
+    """
 
     stmt = db.select(Tweet).filter_by(id=tweet_id)
     
@@ -110,8 +257,31 @@ def set_like(user, tweet_id):
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
 @check_api
 def delete_like(user, tweet_id):
+    """
+    Удалить лайк с поста
+    ---
+    tags:
+      - Like
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: tweet_id
+        in: path
+        required: true
+        type: string
+    responses:
+      204:
+        description: Лайк убрали
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
 
-    # Функция дублируется. Добавить поперти в класс
+    """
 
     stmt = db.select(Tweet).filter_by(id=tweet_id)
     

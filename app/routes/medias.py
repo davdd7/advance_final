@@ -20,16 +20,23 @@ def loading_images(user):
         in: header
         type: string
         required: true
-      - name: image
+      - name: file
         in: formData
         type: file
         required: false
         description: Картинка для поста
-    consumes:
-      - multipart/form-data
     responses:
       201:
         description: Картинка отправлена на УД
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            media_id:
+              type: integer
+              example: 1
     """
 
     some_file = request.files['file']
