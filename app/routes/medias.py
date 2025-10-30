@@ -6,18 +6,38 @@ from app.db_models.models import Media, db
 
 medias_bp = Blueprint("medias", __name__)
 
-# Нужно настроить конфигурацию загрузки файлов!!!!
+
 @medias_bp.route('/api/medias', methods=["POST"])
-def loading_images():
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def loading_images(user):
+    """
+    Загрузка медиа
+    ---
+    tags:
+      - Media
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: file
+        in: formData
+        type: file
+        required: false
+        description: Картинка для поста
+    responses:
+      201:
+        description: Картинка отправлена на УД
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            media_id:
+              type: integer
+              example: 1
+    """
 
     some_file = request.files['file']
 
@@ -35,4 +55,4 @@ def loading_images():
             "result": True,
             "media_id": new_media.id
         }
-    )
+    ), 201

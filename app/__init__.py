@@ -1,6 +1,7 @@
 import os
 
 from flask import Flask
+from flasgger import Swagger
 
 from app.routes.homepage import hp_bp
 from app.routes.tweets import tweets_bp
@@ -24,6 +25,7 @@ def create_app(test_config=None):
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///{}".format(db_path)
     app.config["SQLALCHEMY_TRACK_MODIFICATION"] = False
 
+    swagger = Swagger(app)
 
     if test_config:
         app.config.from_mapping(test_config)

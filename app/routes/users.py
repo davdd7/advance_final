@@ -8,18 +8,8 @@ from app.db_models.models import User, db, Follow
 users_bp = Blueprint('users', __name__)
 
 @users_bp.route('/api/users/me', methods=['GET'])
-def get_main_page():
-
-    user = check_api()
-
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def get_main_page(user):
 
     stmt = select(User).filter_by(id=user.id)
     user = db.session.execute(stmt).scalar_one_or_none()
@@ -30,18 +20,8 @@ def get_main_page():
     })
 
 @users_bp.route('/api/users/<user_id>', methods=['GET'])
-def get_some_user(user_id):
-
-    user = check_api()
-
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def get_some_user(user, user_id):
 
     stmt = select(User).filter_by(id=user_id)
     user_selected = db.session.execute(stmt).scalar_one_or_none()
@@ -61,16 +41,8 @@ def get_some_user(user_id):
     })
 
 @users_bp.route("/api/users/<user_id>/follow", methods=["POST"])
-def follow_user(user_id):
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def follow_user(user, user_id):
 
     following_user = db.session.execute(
       db.select(User).filter_by(id=user_id)
@@ -96,16 +68,8 @@ def follow_user(user_id):
     )
 
 @users_bp.route("/api/users/<user_id>/follow", methods=["DELETE"])
-def delete_following(user_id):
-    user = check_api()
-    if not user:
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
-            }
-        )
+@check_api
+def delete_following(user, user_id):
 
     following_user = db.session.execute(
       db.select(User).filter_by(id=user_id)
