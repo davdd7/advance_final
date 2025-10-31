@@ -1,11 +1,12 @@
 import os
-from supabase import create_client, Client
+from supabase import create_client
+
 from datetime import datetime
 import uuid
-from io import BytesIO
 
 
 def get_supabase_client():
+
     supabase_url = os.getenv("SUPABASE_URL")
     supabase_api = os.getenv("SUPABASE_API")
 
@@ -13,12 +14,8 @@ def get_supabase_client():
 
 def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
     supabase = get_supabase_client()
-    
-    print("Вошёл в функцию файла и создал клиент")
 
     file_extension = file.filename.split('.')[-1]
-
-    print("определил имя файла: {}".format(file_extension))
 
     filename = "{}-{}.{}".format(
       datetime.now().strftime('%Y%m%d-%H%M%S'),
@@ -37,6 +34,5 @@ def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
     )
 
     pub_url = supabase.storage.from_(bucket_name).get_public_url(filename)
-    print("публичный юрл: {}".format(pub_url))
-    return pub_url
 
+    return pub_url

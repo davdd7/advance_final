@@ -10,9 +10,59 @@ users_bp = Blueprint('users', __name__)
 @users_bp.route('/api/users/me', methods=['GET'])
 @check_api
 def get_main_page(user):
-
-    stmt = select(User).filter_by(id=user.id)
-    user = db.session.execute(stmt).scalar_one_or_none()
+    """
+    Выдача страницы пользователя
+    :param user:
+    :return:
+    ---
+    tags:
+      - User
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+    responses:
+      200:
+        description: Выдача данных пользователя
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            user:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  example: 1
+                name:
+                  type: string
+                  example: "Ivan Ivanov"
+                followers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      name:
+                        type: string
+                        example: "Petya Petrov"
+                following:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      name:
+                        type: string
+                        example: "Petya Petrov"
+    """
 
     return jsonify({
         "result": True,
@@ -22,6 +72,64 @@ def get_main_page(user):
 @users_bp.route('/api/users/<user_id>', methods=['GET'])
 @check_api
 def get_some_user(user, user_id):
+    """
+    Получение информации по определенному пользователю
+    :param user:
+    :param user_id:
+    :return:
+    ---
+    tags:
+      - User
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: user_id
+        in: path
+        type: string
+        required: true
+    responses:
+      200:
+        description: Выдача данных пользователя
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+            user:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  example: 1
+                name:
+                  type: string
+                  example: "Ivan Ivanov"
+                followers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      name:
+                        type: string
+                        example: "Petya Petrov"
+                following:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      name:
+                        type: string
+                        example: "Petya Petrov"
+    """
 
     stmt = select(User).filter_by(id=user_id)
     user_selected = db.session.execute(stmt).scalar_one_or_none()
@@ -43,6 +151,33 @@ def get_some_user(user, user_id):
 @users_bp.route("/api/users/<user_id>/follow", methods=["POST"])
 @check_api
 def follow_user(user, user_id):
+    """
+    Подписаться на пользователя
+    :param user:
+    :param user_id:
+    :return:
+    ---
+    tags:
+      - User
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: user_id
+        in: path
+        type: string
+        required: true
+    responses:
+      201:
+        description: Успешно подписались
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+    """
 
     following_user = db.session.execute(
       db.select(User).filter_by(id=user_id)
@@ -65,11 +200,38 @@ def follow_user(user, user_id):
       {
         "result": True
       }
-    )
+    ), 201
 
 @users_bp.route("/api/users/<user_id>/follow", methods=["DELETE"])
 @check_api
 def delete_following(user, user_id):
+    """
+    Отписаться от пользователя
+    :param user:
+    :param user_id:
+    :return:
+    ---
+    tags:
+      - User
+    parameters:
+      - name: api-key
+        in: header
+        type: string
+        required: true
+      - name: user_id
+        in: path
+        type: string
+        required: true
+    responses:
+      204:
+        description: Успешно подписались
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: true
+    """
 
     following_user = db.session.execute(
       db.select(User).filter_by(id=user_id)
@@ -106,5 +268,5 @@ def delete_following(user, user_id):
       {
         "result": True
       }
-    )
+    ), 204
     

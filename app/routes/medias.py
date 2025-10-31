@@ -12,6 +12,8 @@ medias_bp = Blueprint("medias", __name__)
 def loading_images(user):
     """
     Загрузка медиа
+    :param user: возврат пользователя при успешной проверке API
+    :return:
     ---
     tags:
       - Media
@@ -47,8 +49,6 @@ def loading_images(user):
 
     db.session.add(new_media)
     db.session.commit()
-
-    print("Медиа создался: id {}\nurl: {}".format(new_media.id, new_media.link))
 
     return jsonify(
         {

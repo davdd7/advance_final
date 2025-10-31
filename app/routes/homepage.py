@@ -8,10 +8,12 @@ def get_homepage():
     """
     Получение базовой страницы
     ---
+    tags:
+      - Main page
     response:
       200:
         description: Отдача базовой страницы
     """
-    return send_from_directory(current_app.static_folder, 'index.html')
+    return send_from_directory(current_app.static_folder, 'index.html'), 200
 
 
