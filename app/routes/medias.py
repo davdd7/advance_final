@@ -1,17 +1,21 @@
 from flask import Blueprint, jsonify, request
 
-from app.services.media_func import upload_file_to_supabase
+from app.services.media_func import upload_file_to_supabase, validate_file
 from app.services.api_jobs import check_api
 from app.db_models.models import Media, db
+from app.services.errors import full_error_catch
 
 medias_bp = Blueprint("medias", __name__)
 
 
 @medias_bp.route('/api/medias', methods=["POST"])
+@full_error_catch
 @check_api
 def loading_images(user):
     """
     Загрузка медиа
+    :param user: возврат пользователя при успешной проверке API
+    :return:
     ---
     tags:
       - Media
@@ -37,9 +41,43 @@ def loading_images(user):
             media_id:
               type: integer
               example: 1
+      400:
+        description: Ошибка при проверке файла
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "FileException"
+            error_message:
+              type: string
+              example: "Max file size 10Mb"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
     """
 
     some_file = request.files['file']
+
+    validate_res = validate_file(some_file)
+
+    if not validate_res.get("result"):
+        return jsonify(validate_res), 400
+
 
     img_url = upload_file_to_supabase(file=some_file)
 
@@ -47,8 +85,6 @@ def loading_images(user):
 
     db.session.add(new_media)
     db.session.commit()
-
-    print("Медиа создался: id {}\nurl: {}".format(new_media.id, new_media.link))
 
     return jsonify(
         {
