@@ -3,11 +3,12 @@ from sqlalchemy import select
 
 from app.services.api_jobs import check_api
 from app.db_models.models import User, db, Follow
-
+from app.services.errors import full_error_catch, allow_exception
 
 users_bp = Blueprint('users', __name__)
 
 @users_bp.route('/api/users/me', methods=['GET'])
+@full_error_catch
 @check_api
 def get_main_page(user):
     """
@@ -62,14 +63,29 @@ def get_main_page(user):
                       name:
                         type: string
                         example: "Petya Petrov"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
     """
 
     return jsonify({
         "result": True,
         "user": user.to_json()
-    })
+    }), 200
 
 @users_bp.route('/api/users/<user_id>', methods=['GET'])
+@full_error_catch
 @check_api
 def get_some_user(user, user_id):
     """
@@ -129,6 +145,34 @@ def get_some_user(user, user_id):
                       name:
                         type: string
                         example: "Petya Petrov"
+      400:
+        description: Нет доступа к пользователю
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
     """
 
     stmt = select(User).filter_by(id=user_id)
@@ -137,18 +181,17 @@ def get_some_user(user, user_id):
     if not user_selected:
         return jsonify(
             {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
+                allow_exception()
             }
-        )
+        ), 400
 
     return jsonify({
         "result": True,
         "user": user_selected.to_json()
-    })
+    }), 200
 
 @users_bp.route("/api/users/<user_id>/follow", methods=["POST"])
+@full_error_catch
 @check_api
 def follow_user(user, user_id):
     """
@@ -177,6 +220,34 @@ def follow_user(user, user_id):
             result:
               type: boolean
               example: true
+      400:
+        description: Нет доступа к подписке
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
     """
 
     following_user = db.session.execute(
@@ -185,11 +256,9 @@ def follow_user(user, user_id):
     if not following_user:
         return jsonify(
             {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
+                allow_exception("No user for follow")
             }
-        )
+        ), 400
 
     new_follow = Follow(follower_id=user.id, following_id=following_user.id)
 
@@ -224,13 +293,41 @@ def delete_following(user, user_id):
         required: true
     responses:
       204:
-        description: Успешно подписались
+        description: Успешно отписались
         schema:
           type: object
           properties:
             result:
               type: boolean
               example: true
+      400:
+        description: Нет доступа к пользователю
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
     """
 
     following_user = db.session.execute(
@@ -240,11 +337,9 @@ def delete_following(user, user_id):
     if not following_user:
         return jsonify(
             {
-                "result": False,
-                "error_type": "Доступ к серверу недоступен",
-                "error_message": "Пользователь не верифицирован"
+                allow_exception("No user for unfollowing")
             }
-        )
+        ), 400
 
     follow = db.session.execute(
       db.select(Follow).filter_by(
@@ -255,11 +350,9 @@ def delete_following(user, user_id):
     if not follow:
         return jsonify(
             {
-                "result": False,
-                "error_type": "Связь не найдена",
-                "error_message": "Пользователь не верифицирован"
+                allow_exception("No follow among users")
             }
-        )
+        ), 400
 
     db.session.delete(follow)
     db.session.commit()

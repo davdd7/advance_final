@@ -3,7 +3,7 @@ from sqlalchemy import update
 
 from app.services.api_jobs import check_api
 from app.db_models.models import db, Tweet, Like, Media
-from app.services.errors import full_error_catch
+from app.services.errors import full_error_catch, allow_exception
 
 
 tweets_bp = Blueprint('tweets', __name__)
@@ -84,8 +84,8 @@ def get_tweets(user):
     """
     return jsonify(
         {"result": True,
-         "tweets": [tweet.to_json() for tweet in user.all_tweets]
-         })
+         "tweets": [tweet.to_json() for tweet in user.all_tweets] if len(user.all_tweets) > 0 else []
+         }), 200
 
 
 @tweets_bp.route('/api/tweets', methods=['POST'])
@@ -224,7 +224,19 @@ def delete_tweet(user, tweet_id):
               type: boolean
               example: true
       400:
-
+        description: Нет доступа для удаления твита
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
       500:
         description: неизвестная ошибка
         schema:
@@ -247,11 +259,7 @@ def delete_tweet(user, tweet_id):
 
     if not tweet:
         return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к твиту не доступен",
-                "error_message": "Не совпадает айди пользователя и твита"
-            }
+            allow_exception()
         ), 400
 
     db.session.delete(tweet)
@@ -265,6 +273,7 @@ def delete_tweet(user, tweet_id):
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
+@full_error_catch
 @check_api
 def set_like(user, tweet_id):
     """
@@ -290,22 +299,44 @@ def set_like(user, tweet_id):
             result:
               type: boolean
               example: true
+      400:
+        description: Нет доступа для лайка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
 
     """
-
     stmt = db.select(Tweet).filter_by(id=tweet_id)
-    
     tweet = db.session.execute(stmt).scalar_one_or_none()
 
     if not tweet:
-        
+
         return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к твиту не доступен",
-                "error_message": "Не совпадает айди пользователя и твита"
-            }
-        )
+            allow_exception("Not allowed tweet")
+        ), 400
       
     new_like = Like(user_id=user.id, tweet_id=tweet.id)
 
@@ -316,10 +347,11 @@ def set_like(user, tweet_id):
         {
             "result": True
         }
-    )
+    ), 201
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
+@full_error_catch
 @check_api
 def delete_like(user, tweet_id):
     """
@@ -345,22 +377,45 @@ def delete_like(user, tweet_id):
             result:
               type: boolean
               example: true
+      400:
+        description: Нет доступа для лайка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "AllowError"
+            error_message:
+              type: string
+              example: "Not allowed"
+      500:
+        description: неизвестная ошибка
+        schema:
+          type: object
+          properties:
+            result:
+              type: boolean
+              example: false
+            error_type:
+              type: string
+              example: "TypeError"
+            error_message:
+              type: string
+              example: "division by zero"
 
     """
 
     stmt = db.select(Tweet).filter_by(id=tweet_id)
-    
     tweet = db.session.execute(stmt).scalar_one_or_none()
 
     if not tweet:
         
         return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к твиту не доступен",
-                "error_message": "Не совпадает айди пользователя и твита"
-            }
-        )
+            allow_exception("Not allowed tweet")
+        ), 400
 
     like = db.session.execute(
       db.select(Like).filter_by(user_id=user.id, tweet_id=tweet.id)
@@ -369,12 +424,8 @@ def delete_like(user, tweet_id):
     if not like:
         
         return jsonify(
-            {
-                "result": False,
-                "error_type": "Доступ к лайку не доступен",
-                "error_message": "Не совпадает айди пользователя и твита"
-            }
-        )
+            allow_exception("Not allowed like")
+        ), 400
 
     db.session.delete(like)
     db.session.commit()
@@ -383,4 +434,4 @@ def delete_like(user, tweet_id):
         {
             "result": True
         }
-    )
+    ), 204
