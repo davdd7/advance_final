@@ -4,6 +4,8 @@ from supabase import create_client
 from datetime import datetime
 import uuid
 
+from app.services.errors import file_exception
+
 
 def get_supabase_client():
 
@@ -36,3 +38,32 @@ def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
     pub_url = supabase.storage.from_(bucket_name).get_public_url(filename)
 
     return pub_url
+
+def validate_file(file):
+    try:
+        if file.filename == "" or "." not in file.filename:
+            return file_exception("No file")
+
+        allowed_extensions = ["jpg", "jpeg", "png", "bmp"]
+        file_extension = file.filename.split('.')[-1]
+        if file_extension not in allowed_extensions:
+            return file_exception("File must be image with *.jpg, *.jpeg, *.png, *.bmp formats")
+
+        max_file_size = int(os.getenv("MAX_FILE_SIZE"))
+        current_pos = file.tell()
+        file.seek(0, os.SEEK_END)
+        file_size = file.tell()
+        file.seek(current_pos)
+
+        if file_size > max_file_size:
+            return file_exception("Max file size {}Mb".format(max_file_size // 1024 * 1024))
+
+        return {
+            "result": True
+        }
+    except Exception as e:
+        return {
+            "result": False,
+            "error_type": type(e).__name__,
+            "error_message": str(e)
+        }
