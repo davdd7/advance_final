@@ -272,6 +272,7 @@ def follow_user(user, user_id):
     ), 201
 
 @users_bp.route("/api/users/<user_id>/follow", methods=["DELETE"])
+@full_error_catch
 @check_api
 def delete_following(user, user_id):
     """
