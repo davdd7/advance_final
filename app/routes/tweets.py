@@ -166,6 +166,15 @@ def create_tweet(user):
     content = response_data.get('tweet_data')
     medias_id = response_data.get('tweet_media_ids')
 
+    if not content or content == "":
+        return jsonify(
+            {
+                "result": False,
+                "error_type": "ContentError",
+                "error_message": "No content"
+            }
+        ), 400
+
     new_tweet = Tweet(content=content, user_id=user.id)
 
     db.session.add(new_tweet)
@@ -187,8 +196,7 @@ def create_tweet(user):
         .values(tweet_id=new_tweet.id)
         )
         db.session.execute(stmt)
-        db.session.commit()
-
+    db.session.commit()
 
     return jsonify({
         "result": True,

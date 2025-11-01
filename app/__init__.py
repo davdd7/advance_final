@@ -22,6 +22,8 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True,
                 static_folder=template_dir, static_url_path='')
 
+
+
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///{}".format(db_path)
     app.config["SQLALCHEMY_TRACK_MODIFICATION"] = False
 
@@ -37,6 +39,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
+    # ДЛЯ РАЗРАБОТКИ. ПОЗЖЕ ИСПРАВИТЬ!
     with app.app_context():
         from app.db_models.starter_db_data import data_list
         db.drop_all()
