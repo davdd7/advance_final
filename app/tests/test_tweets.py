@@ -24,5 +24,7 @@ def test_delete_tweet(client):
 
     assert response.status_code == 204
 
+    # hi there
+
 
 
