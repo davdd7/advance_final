@@ -11,13 +11,18 @@ from app.db_models.models import db
 from app.db_models.starter_db_data import create_temp_dev_data
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
+
 template_dir = os.path.join(os.path.abspath('app'), 'static')
 
 
 def create_app(test_config=None):
 
-    app = Flask(__name__, instance_relative_config=True,
-                static_folder=template_dir, static_url_path='')
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        static_folder=template_dir,
+        static_url_path="",
+    )
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -37,7 +42,6 @@ def create_app(test_config=None):
     app.register_blueprint(users_bp)
     app.register_blueprint(medias_bp)
 
-
     with app.app_context():
         if os.getenv("FLASK_ENV") == "development":
             db.drop_all()
@@ -45,11 +49,12 @@ def create_app(test_config=None):
             create_temp_dev_data()
         else:
             from sqlalchemy import inspect
+
             inspector = inspect(db.engine)
 
             if not inspector.get_table_names():
                 db.create_all()
 
-                create_temp_dev_data() # -- ЭТО ДЛЯ ПРОВЕРКИ БД
+                create_temp_dev_data()  # -- ЭТО ДЛЯ ПРОВЕРКИ БД
 
     return app

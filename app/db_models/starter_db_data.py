@@ -6,6 +6,7 @@ user_3 = User(name="Стёпа3", api="user3")
 
 data_list_user = [user_1, user_2, user_3]
 
+
 def create_temp_dev_data():
     """
     Создаются данные для дева и для проверки ДЗ

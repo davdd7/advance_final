@@ -2,19 +2,23 @@ from functools import wraps
 
 from flask import jsonify
 
+
 def full_error_catch(f):
     @wraps(f)
     def decorator(*args, **kwargs):
         try:
             return f(*args, **kwargs)
         except Exception as e:
-            return jsonify(
-                {
-                    "result": False,
-                    "error_type": type(e).__name__,
-                    "error_message": str(e)
-                }
-            ), 500
+            return (
+                    jsonify(
+                    {
+                        "result": False,
+                        "error_type": type(e).__name__,
+                        "error_message": str(e)
+                    }
+                ),
+                500,
+            )
     return decorator
 
 

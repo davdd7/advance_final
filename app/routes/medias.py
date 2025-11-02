@@ -8,7 +8,7 @@ from app.services.errors import full_error_catch
 medias_bp = Blueprint("medias", __name__)
 
 
-@medias_bp.route('/api/medias', methods=["POST"])
+@medias_bp.route("/api/medias", methods=["POST"])
 @full_error_catch
 @check_api
 def loading_images(user):
@@ -71,13 +71,12 @@ def loading_images(user):
               example: "division by zero"
     """
 
-    some_file = request.files['file']
+    some_file = request.files["file"]
 
     validate_res = validate_file(some_file)
 
     if not validate_res.get("result"):
         return jsonify(validate_res), 400
-
 
     img_url = upload_file_to_supabase(file=some_file)
 
@@ -86,9 +85,4 @@ def loading_images(user):
     db.session.add(new_media)
     db.session.commit()
 
-    return jsonify(
-        {
-            "result": True,
-            "media_id": new_media.id
-        }
-    ), 201
+    return jsonify({"result": True, "media_id": new_media.id}), 201
