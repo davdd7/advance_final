@@ -49,14 +49,14 @@ def validate_file(file):
         if file_extension not in allowed_extensions:
             return file_exception("File must be image with *.jpg, *.jpeg, *.png, *.bmp formats")
 
-        max_file_size = int(os.getenv("MAX_FILE_SIZE"))
+        max_file_size = int(os.getenv("MAX_FILE_SIZE")) * 1024 * 1024
         current_pos = file.tell()
         file.seek(0, os.SEEK_END)
         file_size = file.tell()
         file.seek(current_pos)
 
         if file_size > max_file_size:
-            return file_exception("Max file size {}Mb".format(max_file_size // 1024 * 1024))
+            return file_exception("Max file size {}Mb".format(os.getenv("MAX_FILE_SIZE")))
 
         return {
             "result": True
