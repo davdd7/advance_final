@@ -19,19 +19,13 @@ def full_error_catch(f):
                 ),
                 500,
             )
+
     return decorator
 
 
 def file_exception(err_msg):
-    return {
-            "result": False,
-            "error_type": "FileException",
-            "error_message": err_msg
-        }
+    return {"result": False, "error_type": "FileException", "error_message": err_msg}
+
 
 def allow_exception(err_msg="Not allowed"):
-    return {
-        "result": False,
-        "error_type": "AllowError",
-        "error_message": err_msg
-    }
+    return {"result": False, "error_type": "AllowError", "error_message": err_msg}

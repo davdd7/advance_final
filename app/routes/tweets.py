@@ -6,9 +6,10 @@ from app.db_models.models import db, Tweet, Like, Media
 from app.services.errors import full_error_catch, allow_exception
 
 
-tweets_bp = Blueprint('tweets', __name__)
+tweets_bp = Blueprint("tweets", __name__)
 
-@tweets_bp.route('/api/tweets', methods=['GET'])
+
+@tweets_bp.route("/api/tweets", methods=['GET'])
 @full_error_catch
 @check_api
 def get_tweets(user):
@@ -82,13 +83,22 @@ def get_tweets(user):
               type: string
               example: "division by zero"
     """
-    return jsonify(
-        {"result": True,
-         "tweets": [tweet.to_json() for tweet in user.all_tweets] if len(user.all_tweets) > 0 else []
-         }), 200
+    return (
+        jsonify(
+            {
+                "result": True,
+                "tweets": (
+                    [tweet.to_json() for tweet in user.all_tweets]
+                    if len(user.all_tweets) > 0
+                    else []
+                ),
+             }
+        ),
+        200,
+    )
 
 
-@tweets_bp.route('/api/tweets', methods=['POST'])
+@tweets_bp.route("/api/tweets", methods=['POST'])
 @full_error_catch
 @check_api
 def create_tweet(user):
@@ -163,17 +173,20 @@ def create_tweet(user):
     
     response_data = request.get_json()
 
-    content = response_data.get('tweet_data')
-    medias_id = response_data.get('tweet_media_ids')
+    content = response_data.get("tweet_data")
+    medias_id = response_data.get("tweet_media_ids")
 
     if not content or content == "":
-        return jsonify(
-            {
-                "result": False,
-                "error_type": "ContentError",
-                "error_message": "No content"
-            }
-        ), 400
+        return (
+            jsonify(
+                {
+                    "result": False,
+                    "error_type": "ContentError",
+                    "error_message": "No content"
+                }
+            ),
+            400,
+        )
 
     new_tweet = Tweet(content=content, user_id=user.id)
 
@@ -183,25 +196,25 @@ def create_tweet(user):
     if medias_id:
         if len(medias_id) > 10:
             db.session.rollback()
-            return jsonify(
-                {
-                    "result": False,
-                    "error_type": "ImageLimitError",
-                    "error_message": "Max 10 images in tweet"
-                }
-            ), 400
+            return (
+                jsonify(
+                    {
+                        "result": False,
+                        "error_type": "ImageLimitError",
+                        "error_message": "Max 10 images in tweet"
+                    }
+                ),
+                400,
+            )
         stmt = (
-        update(Media)
-        .where(Media.id.in_(medias_id), Media.tweet_id == None)
-        .values(tweet_id=new_tweet.id)
+            update(Media)
+            .where(Media.id.in_(medias_id), Media.tweet_id == None)
+            .values(tweet_id=new_tweet.id)
         )
         db.session.execute(stmt)
     db.session.commit()
 
-    return jsonify({
-        "result": True,
-        "tweet_id": new_tweet.id
-    }), 201
+    return jsonify({"result": True, "tweet_id": new_tweet.id}), 201
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>", methods=["DELETE"])
@@ -266,18 +279,12 @@ def delete_tweet(user, tweet_id):
     tweet = db.session.execute(stmt).scalar_one_or_none()
 
     if not tweet:
-        return jsonify(
-            allow_exception()
-        ), 400
+        return jsonify(allow_exception()), 400
 
     db.session.delete(tweet)
     db.session.commit()
 
-    return jsonify(
-        {
-            "result": True
-        }
-    ), 204
+    return jsonify({"result": True}), 204
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
@@ -342,20 +349,14 @@ def set_like(user, tweet_id):
 
     if not tweet:
 
-        return jsonify(
-            allow_exception("Not allowed tweet")
-        ), 400
+        return jsonify(allow_exception("Not allowed tweet")), 400
       
     new_like = Like(user_id=user.id, tweet_id=tweet.id)
 
     db.session.add(new_like)
     db.session.commit()
 
-    return jsonify(
-        {
-            "result": True
-        }
-    ), 201
+    return jsonify({"result": True}), 201
 
 
 @tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
@@ -421,9 +422,7 @@ def delete_like(user, tweet_id):
 
     if not tweet:
         
-        return jsonify(
-            allow_exception("Not allowed tweet")
-        ), 400
+        return jsonify(allow_exception("Not allowed tweet")), 400
 
     like = db.session.execute(
       db.select(Like).filter_by(user_id=user.id, tweet_id=tweet.id)
@@ -431,15 +430,9 @@ def delete_like(user, tweet_id):
 
     if not like:
         
-        return jsonify(
-            allow_exception("Not allowed like")
-        ), 400
+        return jsonify(allow_exception("Not allowed like")), 400
 
     db.session.delete(like)
     db.session.commit()
 
-    return jsonify(
-        {
-            "result": True
-        }
-    ), 204
+    return jsonify({"result": True}), 204
