@@ -12,7 +12,7 @@ from app.db_models.starter_db_data import create_temp_dev_data
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 
-template_dir = os.path.join(os.path.abspath('app'), 'static')
+template_dir = os.path.join(os.path.abspath("app"), "static")
 
 
 def create_app(test_config=None):

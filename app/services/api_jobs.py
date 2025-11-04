@@ -37,5 +37,5 @@ def check_api(f):
             )
 
         return f(user, *args, **kwargs)
-    
+
     return decorated_function

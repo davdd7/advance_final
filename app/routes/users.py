@@ -8,7 +8,7 @@ from app.services.errors import full_error_catch, allow_exception
 users_bp = Blueprint("users", __name__)
 
 
-@users_bp.route("/api/users/me", methods=['GET'])
+@users_bp.route("/api/users/me", methods=["GET"])
 @full_error_catch
 @check_api
 def get_main_page(user):
@@ -83,7 +83,7 @@ def get_main_page(user):
     return jsonify({"result": True, "user": user.to_json()}), 200
 
 
-@users_bp.route("/api/users/<user_id>", methods=['GET'])
+@users_bp.route("/api/users/<user_id>", methods=["GET"])
 @full_error_catch
 @check_api
 def get_some_user(user, user_id):
@@ -325,7 +325,7 @@ def delete_following(user, user_id):
         return jsonify({allow_exception("No user for unfollowing")}), 400
 
     follow = db.session.execute(
-      db.select(Follow).filter_by(follower_id=user.id, following_id=following_user.id)
+        db.select(Follow).filter_by(follower_id=user.id, following_id=following_user.id)
     ).scalar_one_or_none()
 
     if not follow:
@@ -335,4 +335,3 @@ def delete_following(user, user_id):
     db.session.commit()
 
     return jsonify({"result": True}), 204
-    

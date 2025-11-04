@@ -25,16 +25,16 @@ class Tweet(db.Model):
     )
 
     def to_json(self):
-      print(self.user.name)
-      return {
-          "id": self.id,
-          "content": self.content,
-          "attachments": [media.link for media in self.medias],
-          "author": {"id": self.user.id, "name": self.user.name},
-          "likes": [
-              {"user_id": like.user.id, "name": like.user.name} for like in self.likes
-          ],
-      }
+        print(self.user.name)
+        return {
+            "id": self.id,
+            "content": self.content,
+            "attachments": [media.link for media in self.medias],
+            "author": {"id": self.user.id, "name": self.user.name},
+            "likes": [
+                {"user_id": like.user.id, "name": like.user.name} for like in self.likes
+            ],
+        }
 
 
 class User(db.Model):
@@ -90,7 +90,7 @@ class User(db.Model):
                 for follower in self.followers
             ],
             "following": [
-                {"id":following.id, "name":following.name}
+                {"id": following.id, "name": following.name}
                 for following in self.followings
             ],
         }

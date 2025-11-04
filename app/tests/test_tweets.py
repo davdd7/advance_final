@@ -7,8 +7,8 @@ def test_get_tweets(client):
 
 
 def test_create_tweet(client):
-    data= {
-      "tweet_data": "Hello from tweet!",
+    data = {
+        "tweet_data": "Hello from tweet!",
     }
 
     response = client.post("/api/tweets", json=data, headers={"api-key": "test"})
@@ -21,14 +21,14 @@ def test_create_tweet(client):
 
 
 def test_delete_tweet(client):
-    data = {
-        "tweet_data": "New tweet"
-    }
+    data = {"tweet_data": "New tweet"}
     response = client.post("/api/tweets", json=data, headers={"api-key": "test"})
 
     tweet_id = response.get_json()["tweet_id"]
 
-    response = client.delete("/api/tweets/{}".format(tweet_id), headers={"api-key": "test"})
+    response = client.delete(
+        "/api/tweets/{}".format(tweet_id), headers={"api-key": "test"}
+    )
 
     assert response.status_code == 204
 
@@ -36,6 +36,8 @@ def test_delete_tweet(client):
 
     tweet_id = response.get_json()["tweet_id"]
 
-    response = client.delete("/api/tweets/{}".format(tweet_id), headers={"api-key": "user2"})
+    response = client.delete(
+        "/api/tweets/{}".format(tweet_id), headers={"api-key": "user2"}
+    )
 
     assert response.status_code == 400

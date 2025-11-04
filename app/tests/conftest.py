@@ -7,6 +7,7 @@ from app.db_models.models import db
 @pytest.fixture(scope="session")
 def my_app():
     import tempfile
+
     tmp_dir = tempfile.mkdtemp()
 
     _app = create_app(
@@ -15,7 +16,7 @@ def my_app():
             "INSTANCE_PATH": tmp_dir,
             "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
             "SQLALCHEMY_TRACK_MODIFICATIONS": False,
-            "WTF_CSRF_ENABLED": False
+            "WTF_CSRF_ENABLED": False,
         }
     )
 

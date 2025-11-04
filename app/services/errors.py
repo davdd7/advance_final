@@ -10,11 +10,11 @@ def full_error_catch(f):
             return f(*args, **kwargs)
         except Exception as e:
             return (
-                    jsonify(
+                jsonify(
                     {
                         "result": False,
                         "error_type": type(e).__name__,
-                        "error_message": str(e)
+                        "error_message": str(e),
                     }
                 ),
                 500,

@@ -9,7 +9,7 @@ from app.services.errors import full_error_catch, allow_exception
 tweets_bp = Blueprint("tweets", __name__)
 
 
-@tweets_bp.route("/api/tweets", methods=['GET'])
+@tweets_bp.route("/api/tweets", methods=["GET"])
 @full_error_catch
 @check_api
 def get_tweets(user):
@@ -92,13 +92,13 @@ def get_tweets(user):
                     if len(user.all_tweets) > 0
                     else []
                 ),
-             }
+            }
         ),
         200,
     )
 
 
-@tweets_bp.route("/api/tweets", methods=['POST'])
+@tweets_bp.route("/api/tweets", methods=["POST"])
 @full_error_catch
 @check_api
 def create_tweet(user):
@@ -170,7 +170,7 @@ def create_tweet(user):
               example: "division by zero"
 
     """
-    
+
     response_data = request.get_json()
 
     content = response_data.get("tweet_data")
@@ -182,7 +182,7 @@ def create_tweet(user):
                 {
                     "result": False,
                     "error_type": "ContentError",
-                    "error_message": "No content"
+                    "error_message": "No content",
                 }
             ),
             400,
@@ -201,7 +201,7 @@ def create_tweet(user):
                     {
                         "result": False,
                         "error_type": "ImageLimitError",
-                        "error_message": "Max 10 images in tweet"
+                        "error_message": "Max 10 images in tweet",
                     }
                 ),
                 400,
@@ -274,7 +274,7 @@ def delete_tweet(user, tweet_id):
               example: "division by zero"
 
     """
-    
+
     stmt = db.select(Tweet).filter_by(id=tweet_id, user_id=user.id)
     tweet = db.session.execute(stmt).scalar_one_or_none()
 
@@ -350,7 +350,7 @@ def set_like(user, tweet_id):
     if not tweet:
 
         return jsonify(allow_exception("Not allowed tweet")), 400
-      
+
     new_like = Like(user_id=user.id, tweet_id=tweet.id)
 
     db.session.add(new_like)
@@ -421,15 +421,15 @@ def delete_like(user, tweet_id):
     tweet = db.session.execute(stmt).scalar_one_or_none()
 
     if not tweet:
-        
+
         return jsonify(allow_exception("Not allowed tweet")), 400
 
     like = db.session.execute(
-      db.select(Like).filter_by(user_id=user.id, tweet_id=tweet.id)
+        db.select(Like).filter_by(user_id=user.id, tweet_id=tweet.id)
     ).scalar_one_or_none()
 
     if not like:
-        
+
         return jsonify(allow_exception("Not allowed like")), 400
 
     db.session.delete(like)

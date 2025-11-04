@@ -3,10 +3,10 @@ from flask import Blueprint, current_app, send_from_directory, jsonify
 from app.services.errors import full_error_catch
 
 
-hp_bp = Blueprint('home_page', __name__)
+hp_bp = Blueprint("home_page", __name__)
 
 
-@hp_bp.route("/", methods=['GET'])
+@hp_bp.route("/", methods=["GET"])
 @full_error_catch
 def get_homepage():
     """
@@ -33,4 +33,4 @@ def get_homepage():
               example: "division by zero"
     """
 
-    return send_from_directory(current_app.static_folder, 'index.html'), 200
+    return send_from_directory(current_app.static_folder, "index.html"), 200
