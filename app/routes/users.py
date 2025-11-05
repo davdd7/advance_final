@@ -1,20 +1,23 @@
-from flask import Blueprint, jsonify, request
+from typing import Tuple
+
+from flask import Blueprint, Response, jsonify
 from sqlalchemy import select
 
+from app.db_models.models import Follow, User, db
 from app.services.api_jobs import check_api
-from app.db_models.models import User, db, Follow
-from app.services.errors import full_error_catch, allow_exception
+from app.services.errors import allow_exception, full_error_catch
 
-users_bp = Blueprint('users', __name__)
+users_bp = Blueprint("users", __name__)
 
-@users_bp.route('/api/users/me', methods=['GET'])
+
+@users_bp.route("/api/users/me", methods=["GET"])
 @full_error_catch
 @check_api
-def get_main_page(user):
+def get_main_page(user: User) -> Tuple[Response, int]:
     """
     Выдача страницы пользователя
-    :param user:
-    :return:
+    :param user: авторизованный пользователь
+    :return: ответ сервера
     ---
     tags:
       - User
@@ -79,20 +82,18 @@ def get_main_page(user):
               example: "division by zero"
     """
 
-    return jsonify({
-        "result": True,
-        "user": user.to_json()
-    }), 200
+    return jsonify({"result": True, "user": user.to_json()}), 200
 
-@users_bp.route('/api/users/<user_id>', methods=['GET'])
+
+@users_bp.route("/api/users/<int:user_id>", methods=["GET"])
 @full_error_catch
 @check_api
-def get_some_user(user, user_id):
+def get_some_user(user: User, user_id: int) -> Tuple[Response, int]:
     """
     Получение информации по определенному пользователю
-    :param user:
-    :param user_id:
-    :return:
+    :param user: авторизованный пользователь
+    :param user_id: айди искомого
+    :return: ответ сервера
     ---
     tags:
       - User
@@ -179,26 +180,20 @@ def get_some_user(user, user_id):
     user_selected = db.session.execute(stmt).scalar_one_or_none()
 
     if not user_selected:
-        return jsonify(
-            {
-                allow_exception()
-            }
-        ), 400
+        return jsonify({allow_exception()}), 400
 
-    return jsonify({
-        "result": True,
-        "user": user_selected.to_json()
-    }), 200
+    return jsonify({"result": True, "user": user_selected.to_json()}), 200
 
-@users_bp.route("/api/users/<user_id>/follow", methods=["POST"])
+
+@users_bp.route("/api/users/<int:user_id>/follow", methods=["POST"])
 @full_error_catch
 @check_api
-def follow_user(user, user_id):
+def follow_user(user: User, user_id: int) -> Tuple[Response, int]:
     """
     Подписаться на пользователя
-    :param user:
-    :param user_id:
-    :return:
+    :param user: авторизованный пользователь
+    :param user_id: айди кого фолловить
+    :return: ответ сервера
     ---
     tags:
       - User
@@ -251,34 +246,28 @@ def follow_user(user, user_id):
     """
 
     following_user = db.session.execute(
-      db.select(User).filter_by(id=user_id)
+        db.select(User).filter_by(id=user_id)
     ).scalar_one_or_none()
     if not following_user:
-        return jsonify(
-            {
-                allow_exception("No user for follow")
-            }
-        ), 400
+        return jsonify({allow_exception("No user for follow")}), 400
 
     new_follow = Follow(follower_id=user.id, following_id=following_user.id)
 
     db.session.add(new_follow)
     db.session.commit()
 
-    return jsonify(
-      {
-        "result": True
-      }
-    ), 201
+    return jsonify({"result": True}), 201
 
-@users_bp.route("/api/users/<user_id>/follow", methods=["DELETE"])
+
+@users_bp.route("/api/users/<int:user_id>/follow", methods=["DELETE"])
+@full_error_catch
 @check_api
-def delete_following(user, user_id):
+def delete_following(user: User, user_id: int) -> Tuple[Response, int]:
     """
     Отписаться от пользователя
-    :param user:
-    :param user_id:
-    :return:
+    :param user: авторизованный пользователь
+    :param user_id: айди от кого отписываться
+    :return: ответ сервера
     ---
     tags:
       - User
@@ -331,35 +320,20 @@ def delete_following(user, user_id):
     """
 
     following_user = db.session.execute(
-      db.select(User).filter_by(id=user_id)
+        db.select(User).filter_by(id=user_id)
     ).scalar_one_or_none()
 
     if not following_user:
-        return jsonify(
-            {
-                allow_exception("No user for unfollowing")
-            }
-        ), 400
+        return jsonify({allow_exception("No user for unfollowing")}), 400
 
     follow = db.session.execute(
-      db.select(Follow).filter_by(
-        follower_id=user.id, following_id=following_user.id
-      )
+        db.select(Follow).filter_by(follower_id=user.id, following_id=following_user.id)
     ).scalar_one_or_none()
 
     if not follow:
-        return jsonify(
-            {
-                allow_exception("No follow among users")
-            }
-        ), 400
+        return jsonify({allow_exception("No follow among users")}), 400
 
     db.session.delete(follow)
     db.session.commit()
 
-    return jsonify(
-      {
-        "result": True
-      }
-    ), 204
-    
+    return jsonify({"result": True}), 204

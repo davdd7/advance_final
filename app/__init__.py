@@ -1,47 +1,61 @@
 import os
+from typing import Dict
 
-from flask import Flask
 from flasgger import Swagger
+from flask import Flask
 
+from app.db_models.models import db
+from app.db_models.starter_db_data import create_temp_dev_data
 from app.routes.homepage import hp_bp
+from app.routes.medias import medias_bp
 from app.routes.tweets import tweets_bp
 from app.routes.users import users_bp
-from app.routes.medias import medias_bp
-from app.db_models.models import db
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 
-def create_app(test_config=None):
-    template_dir = os.path.join(os.path.abspath('app'), 'static')
+template_dir = os.path.join(os.path.abspath("app"), "static")
 
-    db_dir = os.path.join(base_dir, "db")
-    os.makedirs(db_dir, exist_ok=True)
 
-    db_path = os.path.join(db_dir, "twitter.db")
+def create_app(test_config: Dict = None) -> Flask:
 
-    app = Flask(__name__, instance_relative_config=True,
-                static_folder=template_dir, static_url_path='')
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        static_folder=template_dir,
+        static_url_path="",
+    )
 
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///{}".format(db_path)
-    app.config["SQLALCHEMY_TRACK_MODIFICATION"] = False
-
-    swagger = Swagger(app)
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     if test_config:
         app.config.from_mapping(test_config)
+    elif os.getenv("FLASK_ENV") == "development":
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///twitter.db"
+
+    else:
+        app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
+
+    db.init_app(app)
+    swagger = Swagger(app)  # noqa
 
     app.register_blueprint(hp_bp)
     app.register_blueprint(tweets_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(medias_bp)
 
-    db.init_app(app)
-
     with app.app_context():
-        from app.db_models.starter_db_data import data_list
-        db.drop_all()
-        db.create_all()
-        db.session.add_all(data_list)
-        db.session.commit()
+        if os.getenv("FLASK_ENV") == "development":
+            db.drop_all()
+            db.create_all()
+            create_temp_dev_data()
+        else:
+            from sqlalchemy import inspect
+
+            inspector = inspect(db.engine)
+
+            if not inspector.get_table_names():
+                db.create_all()
+
+                create_temp_dev_data()  # -- ЭТО ДЛЯ ПРОВЕРКИ БД
 
     return app

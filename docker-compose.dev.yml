@@ -1,0 +1,15 @@
+services:
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/twitter-like-app
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_API=${SUPABASE_API}
