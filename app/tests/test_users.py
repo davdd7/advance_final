@@ -1,4 +1,4 @@
-from app.db_models.models import User, Follow
+from app.db_models.models import Follow, User
 
 
 def test_create_follow(db_session, client):

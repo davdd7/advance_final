@@ -1,10 +1,9 @@
 from flask import Blueprint, jsonify, request
 from sqlalchemy import update
 
+from app.db_models.models import Like, Media, Tweet, db
 from app.services.api_jobs import check_api
-from app.db_models.models import db, Tweet, Like, Media
-from app.services.errors import full_error_catch, allow_exception
-
+from app.services.errors import allow_exception, full_error_catch
 
 tweets_bp = Blueprint("tweets", __name__)
 
@@ -208,7 +207,7 @@ def create_tweet(user):
             )
         stmt = (
             update(Media)
-            .where(Media.id.in_(medias_id), Media.tweet_id == None)
+            .where(Media.id.in_(medias_id), Media.tweet_id.is_(None))
             .values(tweet_id=new_tweet.id)
         )
         db.session.execute(stmt)

@@ -1,6 +1,6 @@
 from functools import wraps
 
-from flask import request, jsonify
+from flask import jsonify, request
 from sqlalchemy import select
 
 from app.db_models.models import User, db

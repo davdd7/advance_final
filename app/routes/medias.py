@@ -1,9 +1,9 @@
 from flask import Blueprint, jsonify, request
 
-from app.services.media_func import upload_file_to_supabase, validate_file
-from app.services.api_jobs import check_api
 from app.db_models.models import Media, db
+from app.services.api_jobs import check_api
 from app.services.errors import full_error_catch
+from app.services.media_func import upload_file_to_supabase, validate_file
 
 medias_bp = Blueprint("medias", __name__)
 

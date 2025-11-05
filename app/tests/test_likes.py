@@ -1,5 +1,6 @@
-from app.db_models.models import Like, User
 from sqlalchemy import select
+
+from app.db_models.models import Like, User
 
 
 def test_set_like(client, db_session):

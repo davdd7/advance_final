@@ -1,14 +1,14 @@
 import os
 
-from flask import Flask
 from flasgger import Swagger
+from flask import Flask
 
-from app.routes.homepage import hp_bp
-from app.routes.tweets import tweets_bp
-from app.routes.users import users_bp
-from app.routes.medias import medias_bp
 from app.db_models.models import db
 from app.db_models.starter_db_data import create_temp_dev_data
+from app.routes.homepage import hp_bp
+from app.routes.medias import medias_bp
+from app.routes.tweets import tweets_bp
+from app.routes.users import users_bp
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 

@@ -1,9 +1,9 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from sqlalchemy import select
 
+from app.db_models.models import Follow, User, db
 from app.services.api_jobs import check_api
-from app.db_models.models import User, db, Follow
-from app.services.errors import full_error_catch, allow_exception
+from app.services.errors import allow_exception, full_error_catch
 
 users_bp = Blueprint("users", __name__)
 

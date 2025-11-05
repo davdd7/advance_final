@@ -1,5 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Text, ForeignKey, UniqueConstraint, desc
+from sqlalchemy import ForeignKey, Text, UniqueConstraint, desc
 
 db = SQLAlchemy()
 

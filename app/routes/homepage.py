@@ -1,7 +1,6 @@
-from flask import Blueprint, current_app, send_from_directory, jsonify
+from flask import Blueprint, current_app, send_from_directory
 
 from app.services.errors import full_error_catch
-
 
 hp_bp = Blueprint("home_page", __name__)
 

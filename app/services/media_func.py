@@ -1,8 +1,8 @@
 import os
-from supabase import create_client
-
-from datetime import datetime
 import uuid
+from datetime import datetime
+
+from supabase import create_client
 
 from app.services.errors import file_exception
 
@@ -26,7 +26,7 @@ def upload_file_to_supabase(file, bucket_name="twitter-like-media"):
 
     file_content = file.read()
 
-    res = supabase.storage.from_(bucket_name).upload(
+    supabase.storage.from_(bucket_name).upload(
         file=file_content,
         path=filename,
         file_options={"content-type": f"image/{file_extension}"},

@@ -1,4 +1,4 @@
-from app.db_models.models import User, Tweet, Follow, db
+from app.db_models.models import Follow, Tweet, User, db
 
 user_1 = User(name="Ваня1", api="test")
 user_2 = User(name="Петя2", api="user2")
