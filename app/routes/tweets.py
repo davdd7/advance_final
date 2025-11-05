@@ -1,7 +1,9 @@
-from flask import Blueprint, jsonify, request
+from typing import Tuple
+
+from flask import Blueprint, Response, jsonify, request
 from sqlalchemy import update
 
-from app.db_models.models import Like, Media, Tweet, db
+from app.db_models.models import Like, Media, Tweet, User, db
 from app.services.api_jobs import check_api
 from app.services.errors import allow_exception, full_error_catch
 
@@ -11,9 +13,11 @@ tweets_bp = Blueprint("tweets", __name__)
 @tweets_bp.route("/api/tweets", methods=["GET"])
 @full_error_catch
 @check_api
-def get_tweets(user):
+def get_tweets(user: User) -> Tuple[Response, int]:
     """
     Получение списка твитов
+    :param user: авторизованный пользователь
+    :return: ответ сервера
     ---
     tags:
       - Tweet
@@ -100,9 +104,11 @@ def get_tweets(user):
 @tweets_bp.route("/api/tweets", methods=["POST"])
 @full_error_catch
 @check_api
-def create_tweet(user):
+def create_tweet(user: User) -> Tuple[Response, int]:
     """
     Отправка твита
+    :param user: авторизованный пользователь
+    :return: ответ сервера
     ---
     tags:
       - Tweet
@@ -216,12 +222,15 @@ def create_tweet(user):
     return jsonify({"result": True, "tweet_id": new_tweet.id}), 201
 
 
-@tweets_bp.route("/api/tweets/<tweet_id>", methods=["DELETE"])
+@tweets_bp.route("/api/tweets/<int:tweet_id>", methods=["DELETE"])
 @full_error_catch
 @check_api
-def delete_tweet(user, tweet_id):
+def delete_tweet(user: User, tweet_id: int) -> Tuple[Response, int]:
     """
     Удаление твита
+    :param user: авторизованный пользователь
+    :param tweet_id: айди искомого
+    :return: ответ сервера
     ---
     tags:
       - Tweet
@@ -286,12 +295,15 @@ def delete_tweet(user, tweet_id):
     return jsonify({"result": True}), 204
 
 
-@tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["POST"])
+@tweets_bp.route("/api/tweets/<int:tweet_id>/likes", methods=["POST"])
 @full_error_catch
 @check_api
-def set_like(user, tweet_id):
+def set_like(user: User, tweet_id: int) -> Tuple[Response, int]:
     """
     Поставить лайк на пост
+    :param user: авторизованный пользователь
+    :param tweet_id: айди искомого
+    :return: ответ сервера
     ---
     tags:
       - Like
@@ -358,12 +370,15 @@ def set_like(user, tweet_id):
     return jsonify({"result": True}), 201
 
 
-@tweets_bp.route("/api/tweets/<tweet_id>/likes", methods=["DELETE"])
+@tweets_bp.route("/api/tweets/<int:tweet_id>/likes", methods=["DELETE"])
 @full_error_catch
 @check_api
-def delete_like(user, tweet_id):
+def delete_like(user: User, tweet_id: int) -> Tuple[Response, int]:
     """
     Удалить лайк с поста
+    :param user: авторизованный пользователь
+    :param tweet_id: айди искомого
+    :return: ответ сервера
     ---
     tags:
       - Like

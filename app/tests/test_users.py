@@ -1,7 +1,16 @@
+from flask.testing import FlaskClient
+from flask_sqlalchemy.session import Session
+
 from app.db_models.models import Follow, User
 
 
-def test_create_follow(db_session, client):
+def test_create_follow(db_session: Session, client: FlaskClient) -> None:
+    """
+    Проверка создание связи Фоллоу
+    :param db_session: сессия БД
+    :param client: клиент
+    :return: None
+    """
     user1 = User(name="Bob", api="bobapi")
     user2 = User(name="Pop", api="popapi")
 
@@ -22,7 +31,13 @@ def test_create_follow(db_session, client):
     assert response.status_code == 201
 
 
-def test_delete_follow(client, db_session):
+def test_delete_follow(client: FlaskClient, db_session: Session) -> None:
+    """
+    Проверка удаления подписки
+    :param client: клиент
+    :param db_session: сессия БД
+    :return: None
+    """
     user1 = User(name="Bob", api="bobapi2")
     user2 = User(name="Pop", api="popapi2")
 

@@ -1,6 +1,6 @@
 from typing import Tuple
 
-from flask import Blueprint, current_app, send_from_directory, Response
+from flask import Blueprint, Response, current_app, send_from_directory
 
 from app.services.errors import full_error_catch
 
@@ -33,5 +33,6 @@ def get_homepage() -> Tuple[Response, int]:
               type: string
               example: "division by zero"
     """
+    resp = send_from_directory(current_app.static_folder, "index.html")  # noqa
 
-    return send_from_directory(current_app.static_folder, "index.html"), 200 # type: ignore
+    return resp, 200

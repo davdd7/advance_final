@@ -1,9 +1,17 @@
+from flask.testing import FlaskClient
+from flask_sqlalchemy.session import Session
 from sqlalchemy import select
 
 from app.db_models.models import Like, User
 
 
-def test_set_like(client, db_session):
+def test_set_like(client: FlaskClient, db_session: Session) -> None:
+    """
+    Проверка постановки лайка
+    :param client: клиент
+    :param db_session: сессия
+    :return: None
+    """
     data = {"tweet_data": "Hello from tweet"}
     response = client.post("/api/tweets", json=data, headers={"api-key": "test"})
     tweet_id = response.get_json()["tweet_id"]
@@ -21,7 +29,12 @@ def test_set_like(client, db_session):
     assert like
 
 
-def test_delete_like(client):
+def test_delete_like(client: FlaskClient) -> None:
+    """
+    Проверка удаления лайка
+    :param client: клиент
+    :return: None
+    """
     data = {"tweet_data": "Hello from tweet"}
     response = client.post("/api/tweets", json=data, headers={"api-key": "test"})
     tweet_id = response.get_json()["tweet_id"]

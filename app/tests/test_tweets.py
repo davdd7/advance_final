@@ -1,4 +1,12 @@
-def test_get_tweets(client):
+from flask.testing import FlaskClient
+
+
+def test_get_tweets(client: FlaskClient) -> None:
+    """
+    Проверка получения списка твитов
+    :param client: клиент
+    :return: None
+    """
     response = client.get("/api/tweets", headers={"api-key": "test"})
 
     assert response.status_code == 200
@@ -6,7 +14,12 @@ def test_get_tweets(client):
     assert "tweets" in response.get_json()
 
 
-def test_create_tweet(client):
+def test_create_tweet(client: FlaskClient) -> None:
+    """
+    Проверка создания твита
+    :param client: клиент
+    :return: None
+    """
     data = {
         "tweet_data": "Hello from tweet!",
     }
@@ -20,7 +33,12 @@ def test_create_tweet(client):
     assert response.get_json()["error_message"] == "No content"
 
 
-def test_delete_tweet(client):
+def test_delete_tweet(client: FlaskClient) -> None:
+    """
+    Проверка удаления твита
+    :param client: клиент
+    :return: None
+    """
     data = {"tweet_data": "New tweet"}
     response = client.post("/api/tweets", json=data, headers={"api-key": "test"})
 

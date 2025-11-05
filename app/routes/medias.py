@@ -1,6 +1,8 @@
-from flask import Blueprint, jsonify, request
+from typing import Tuple
 
-from app.db_models.models import Media, db
+from flask import Blueprint, Response, jsonify, request
+
+from app.db_models.models import Media, User, db
 from app.services.api_jobs import check_api
 from app.services.errors import full_error_catch
 from app.services.media_func import upload_file_to_supabase, validate_file
@@ -11,11 +13,11 @@ medias_bp = Blueprint("medias", __name__)
 @medias_bp.route("/api/medias", methods=["POST"])
 @full_error_catch
 @check_api
-def loading_images(user):
+def loading_images(user: User) -> Tuple[Response, int]:
     """
     Загрузка медиа
-    :param user: возврат пользователя при успешной проверке API
-    :return:
+    :param user: авторизованный пользователь
+    :return: ответ сервера
     ---
     tags:
       - Media

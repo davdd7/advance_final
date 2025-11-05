@@ -7,8 +7,10 @@ from sqlalchemy.orm import Mapped
 
 db: SQLAlchemy = SQLAlchemy()
 
+# mypy: ignore-errors
 
-class Tweet(db.Model): # type: ignore
+
+class Tweet(db.Model):  # type: ignore
     __tablename__ = "tweets"
 
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
@@ -36,15 +38,16 @@ class Tweet(db.Model): # type: ignore
         return {
             "id": self.id,
             "content": self.content,
-            "attachments": [media.link for media in self.medias], # noqa
+            "attachments": [media.link for media in self.medias],  # noqa
             "author": {"id": self.user.id, "name": self.user.name},
             "likes": [
-                {"user_id": like.user.id, "name": like.user.name} for like in self.likes # noqa
+                {"user_id": like.user.id, "name": like.user.name}
+                for like in self.likes  # noqa
             ],
         }
 
 
-class User(db.Model): # type: ignore
+class User(db.Model):  # type: ignore
     __tablename__ = "users"
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
     name: Mapped[str] = db.Column(db.String(50), nullable=False)
@@ -52,7 +55,9 @@ class User(db.Model): # type: ignore
 
     tweets: Mapped["Tweet"] = db.relationship("Tweet", back_populates="user")
 
-    likes: Mapped["Like"] = db.relationship("Like", back_populates="user", cascade="all, delete-orphan")
+    likes: Mapped["Like"] = db.relationship(
+        "Like", back_populates="user", cascade="all, delete-orphan"
+    )
 
     # Кто на меня подписан
     followers_association: Mapped["User"] = db.relationship(
@@ -70,7 +75,7 @@ class User(db.Model): # type: ignore
         Список кто подписан
         :return: List
         """
-        return [follow.follower_user for follow in self.followers_association] # noqa
+        return [follow.follower_user for follow in self.followers_association]  # noqa
 
     @property
     def followings(self) -> List[Any]:
@@ -78,7 +83,7 @@ class User(db.Model): # type: ignore
         Список на кого подписан
         :return: List
         """
-        return [follow.following_user for follow in self.followings_association] # noqa
+        return [follow.following_user for follow in self.followings_association]  # noqa
 
     @property
     def all_tweets(self) -> List[Any]:
@@ -87,7 +92,7 @@ class User(db.Model): # type: ignore
         :return: List
         """
         user_ids = [self.id] + [
-            follow.following_id for follow in self.followings_association # noqa
+            follow.following_id for follow in self.followings_association  # noqa
         ]
 
         stmt = (
@@ -119,7 +124,7 @@ class User(db.Model): # type: ignore
         }
 
 
-class Like(db.Model): # type: ignore
+class Like(db.Model):  # type: ignore
     __tablename__ = "likes"
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
     user_id: Mapped[int] = db.Column(
@@ -139,7 +144,7 @@ class Like(db.Model): # type: ignore
     tweet: Mapped["Tweet"] = db.relationship("Tweet", back_populates="likes")
 
 
-class Follow(db.Model): # type: ignore
+class Follow(db.Model):  # type: ignore
     __tablename__ = "follows"
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
 
@@ -168,13 +173,15 @@ class Follow(db.Model): # type: ignore
     )
 
 
-class Media(db.Model): # type: ignore
+class Media(db.Model):  # type: ignore
     __tablename__ = "medias"
 
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
 
     link: Mapped[str] = db.Column(Text, nullable=False)
 
-    tweet_id: Mapped[int] = db.Column(db.Integer, ForeignKey("tweets.id", ondelete="CASCADE"))
+    tweet_id: Mapped[int] = db.Column(
+        db.Integer, ForeignKey("tweets.id", ondelete="CASCADE")
+    )
 
     tweet: Mapped["Tweet"] = db.relationship("Tweet", back_populates="medias")

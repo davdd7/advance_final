@@ -1,4 +1,5 @@
 import os
+from typing import Dict
 
 from flasgger import Swagger
 from flask import Flask
@@ -15,7 +16,7 @@ base_dir = os.path.abspath(os.path.dirname(__file__))
 template_dir = os.path.join(os.path.abspath("app"), "static")
 
 
-def create_app(test_config=None):
+def create_app(test_config: Dict = None) -> Flask:
 
     app = Flask(
         __name__,

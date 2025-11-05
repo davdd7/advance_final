@@ -1,11 +1,18 @@
 import pytest
+from flask import Flask
+from flask.testing import FlaskClient
+from flask_sqlalchemy.session import Session
 
 from app import create_app
 from app.db_models.models import db
 
 
 @pytest.fixture(scope="session")
-def my_app():
+def my_app() -> Flask:
+    """
+    Создание приложения для теста
+    :return: приложение Flask
+    """
     import tempfile
 
     tmp_dir = tempfile.mkdtemp()
@@ -28,12 +35,22 @@ def my_app():
 
 
 @pytest.fixture
-def client(my_app):
+def client(my_app: Flask) -> FlaskClient:
+    """
+    Создание клиента для тестов
+    :param my_app: Приложение-фикстура
+    :return: клиент
+    """
     yield my_app.test_client()
 
 
 @pytest.fixture
-def db_session(my_app):
+def db_session(my_app: Flask) -> Session:
+    """
+    Создание сессии
+    :param my_app: приложение-фикстура
+    :return: сессия для работы с БД
+    """
     with my_app.app_context():
         yield db.session
         db.session.rollback()
