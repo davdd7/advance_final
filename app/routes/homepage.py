@@ -1,4 +1,6 @@
-from flask import Blueprint, current_app, send_from_directory
+from typing import Tuple
+
+from flask import Blueprint, current_app, send_from_directory, Response
 
 from app.services.errors import full_error_catch
 
@@ -7,7 +9,7 @@ hp_bp = Blueprint("home_page", __name__)
 
 @hp_bp.route("/", methods=["GET"])
 @full_error_catch
-def get_homepage():
+def get_homepage() -> Tuple[Response, int]:
     """
     Получение базовой страницы
     ---
@@ -32,4 +34,4 @@ def get_homepage():
               example: "division by zero"
     """
 
-    return send_from_directory(current_app.static_folder, "index.html"), 200
+    return send_from_directory(current_app.static_folder, "index.html"), 200 # type: ignore
